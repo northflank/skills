@@ -34,7 +34,7 @@ If `NORTHFLANK_API_TOKEN_FILE` is set in a harness, follow [Managed harnesses](r
 
 For local Claude Code, Codex, Cursor, or OpenCode, use the latest Northflank CLI and the existing team login. If the CLI is missing, install it with `pnpm add -g @northflank/cli@latest` or `npm install -g @northflank/cli@latest`. It requires Node.js 22.13.0 or later, excluding 26.0.x.
 
-If login is needed, run `nf login` and wait for the user to select their team in the browser. Keep the command running until login completes. Never print credentials or ask the user to paste a token.
+Claude Code, Codex, and OpenCode connect to the hosted MCP with OAuth: the user signs in and picks one team in the browser. Cursor uses the `nf agent mcp serve` bridge with the saved CLI team login. For Cursor, if login is needed, run `nf login` and wait for the user to select their team in the browser. Keep the command running until login completes. Never print credentials or ask the user to paste a token.
 
 Replace `<agent>` with `claude`, `codex`, `cursor`, or `opencode`:
 
@@ -44,15 +44,17 @@ nf agent setup --agent <agent> --yes
 nf agent status --check --agent <agent>
 ```
 
-Target only the requested agents. Explain any replacement before applying setup. `--yes` accepts replacement of conflicting Northflank MCP entries after a private backup. Preserve modified skills and other MCP servers. Setup includes MCP at user scope by default. Use `--no-mcp --scope user` for skills or plugins only.
+Target only the requested agents. Codex setup opens the browser to sign in, so run it in an interactive terminal. Explain any replacement before applying setup. `--yes` accepts replacement of conflicting Northflank MCP entries after a private backup. Preserve modified skills and other MCP servers. Setup includes MCP at user scope by default. Use `--no-mcp --scope user` for skills or plugins only.
 
 If the user asks you to set up Northflank for this agent, follow the [agent setup prompt](references/guides/ai-agents.md#connect-your-agent-with-mcp-ask-your-agent-to-set-up-northflank) from the docs. It covers CLI installation, browser login, `nf agent setup`, and connection checks. Do not create or change cloud resources during setup. For setup options, troubleshooting, and `nf agent update` or `nf agent remove`, see [Connect your agent with MCP](references/guides/ai-agents.md#connect-your-agent-with-mcp).
 
-Ask the user to reconnect if the current agent session cannot load the connection. Then call `get_auth_context` to confirm the intended team. Saving configuration alone does not prove that the agent connected.
+Ask the user to reconnect if the current agent session cannot load the connection. For OAuth, ask them to sign in from the agent: `/mcp` in Claude Code, `codex mcp login northflank` in Codex, or `opencode mcp auth northflank` in OpenCode. Then call `get_auth_context` to confirm the intended team. Saving configuration alone does not prove that the agent connected.
 
-For expired credentials, follow the bridge's login instructions to renew the same context and team. This updates the normal CLI session too. See [CLI setup and recovery](references/cli.md#coding-agent-setup), including setup inside a managed harness.
+OAuth clients refresh their own tokens. To change teams, revoke the connection under **Authorized apps** in account security settings and sign in again. Agents set up before OAuth support keep the bridge until setup is rerun.
 
-For clients without the CLI, follow [Connect your agent to Northflank](https://northflank.com/docs/v1/application/ai-agents/mcp-server) for direct HTTP setup. The hosted endpoint is `https://mcp.northflank.com/mcp`. Use a team API token from the client's secret storage. Do not put credentials in chat or committed files. Installing this skill alone does not configure MCP or grant account access.
+For expired bridge credentials, follow the bridge's login instructions to renew the same context and team. This updates the normal CLI session too. See [CLI setup and recovery](references/cli.md#coding-agent-setup), including setup inside a managed harness.
+
+For clients without the CLI, follow [Connect your agent to Northflank](https://northflank.com/docs/v1/application/ai-agents/mcp-server). The hosted endpoint is `https://mcp.northflank.com/mcp`. Clients that support MCP OAuth add it as a remote HTTP server and sign in in the browser, for example `claude mcp add --transport http --scope user northflank https://mcp.northflank.com/mcp` or `codex mcp add northflank --url https://mcp.northflank.com/mcp`. Other clients use a team API token from the client's secret storage. Do not put credentials in chat or committed files. Installing this skill alone does not configure MCP or grant account access.
 
 ## Deploy with MCP
 

@@ -14,14 +14,14 @@ pnpm add -g @northflank/cli@latest
 
 Alternatively, install with `npm install -g @northflank/cli@latest`.
 
-If you need to log in, run `nf login` and select your team in the browser. Then run:
+For Cursor, run `nf login` and select your team in the browser if you are not logged in. Then run:
 
 ```sh
 nf agent setup --agent claude
 nf agent status --check --agent claude
 ```
 
-Replace `claude` with `codex`, `cursor`, or `opencode`. Setup installs the skill or Codex plugin and connects MCP using your saved team login. You do not need another API token. Restart or reconnect your agent, then call `get_auth_context` to confirm the team.
+Replace `claude` with `codex`, `cursor`, or `opencode`. Setup installs the skill or Codex plugin and connects MCP. Claude Code, Codex, and OpenCode sign in with OAuth in the browser, where you pick a team. Cursor uses your saved CLI team login. You do not need an API token. Restart or reconnect your agent, sign in if prompted, then call `get_auth_context` to confirm the team. Revoke OAuth connections under **Authorized apps** in your account security settings.
 
 For preview, unattended setup, or login recovery, see the [CLI reference](skills/northflank/references/cli.md#coding-agent-setup).
 
@@ -98,7 +98,7 @@ If your editor supports loading skills from a directory, copy `skills/northflank
 
 ## Usage
 
-For guided deployments and resource management from your coding agent, [connect the Northflank MCP server](https://northflank.com/docs/v1/application/ai-agents/mcp-server). The skill also supports CLI and SDK workflows. `nf agent setup` installs the skill or plugin and connects MCP by default.
+For guided deployments and resource management from your coding agent, [connect the Northflank MCP server](https://northflank.com/docs/v1/application/ai-agents/mcp-server). Clients that support MCP OAuth can add `https://mcp.northflank.com/mcp` as a remote HTTP server and sign in in the browser. The skill also supports CLI and SDK workflows. `nf agent setup` installs the skill or plugin and connects MCP by default.
 
 After installation, ask your coding agent to do Northflank work directly. The skill should load automatically when the task involves Northflank projects, services, jobs, addons, preview environments, release workflows, AI sandboxes, GPU workloads, domains, secrets, templates, or the Northflank API and CLI.
 
