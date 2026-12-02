@@ -28,7 +28,9 @@ Browser login saves a CLI session without a separately created API token. Select
 
 ## Coding agent setup
 
-Use a team login and an installed Claude Code, Codex, Cursor, or OpenCode client. Codex requires the `codex` command with plugin support. Personal and organization-scoped logins cannot connect through the CLI bridge, which reads your saved CLI session for MCP requests.
+Use an installed Claude Code, Codex, Cursor, or OpenCode client. Codex requires the `codex` command with plugin support.
+
+Claude Code, Codex, and OpenCode connect to `https://mcp.northflank.com/mcp` with OAuth: sign in from the agent and approve one team. Codex setup signs in through the browser and needs a terminal, so the user must run it. Cursor and workloads use the `nf agent mcp serve` bridge, which reads your saved CLI session for MCP requests. The bridge needs a team login; personal and organization-scoped logins cannot connect.
 
 Replace `claude` with the requested agent:
 
@@ -40,7 +42,7 @@ nf agent status --check --agent claude
 
 Setup installs the canonical skill or Codex plugin and configures MCP for all your projects. Tokens stay out of the agent configuration. `--dry-run` previews changes without authentication checks. Explain any replacement before applying it. `--yes` accepts replacement of conflicting Northflank MCP entries after a private backup. Keep backups private because they can contain credentials. Modified skills and other MCP servers are preserved.
 
-Reconnect or restart the agent if it cannot load the new connection. Then call `get_auth_context` to confirm the intended team. In Claude Code, use `/mcp` or `claude mcp get northflank` to inspect connection failures. A project entry can override the user connection.
+Reconnect or restart the agent if it cannot load the new connection, and sign in if prompted: `/mcp` in Claude Code, `codex mcp login northflank` in Codex, or `opencode mcp auth northflank` in OpenCode. `nf agent status --check` confirms that sign-in is available, not that the agent signed in. Then call `get_auth_context` to confirm the intended team. In Claude Code, use `/mcp` or `claude mcp get northflank` to inspect connection failures. A project entry can override the user connection.
 
 Use `nf agent update --agent claude` to update the installation. Use `nf agent remove --agent claude` to remove the managed installation and MCP connection. Both include MCP by default. Add `--yes` for non-interactive changes.
 
@@ -48,7 +50,9 @@ For skills or plugins only, add `--no-mcp --scope user`. For a project skill, us
 
 ### Login recovery
 
-When credentials expire, the bridge returns login instructions. Follow them to renew the same named context and team. Renewal updates the normal CLI login too. The running bridge reads the new session on the next request. Reconnect only if the agent disconnected.
+OAuth clients refresh their own tokens. To change teams, revoke the connection under **Authorized apps** in your account security settings and sign in again. Claude Code, Codex, and OpenCode set up before OAuth support keep using the bridge; rerun setup to switch.
+
+For the bridge, when credentials expire, the bridge returns login instructions. Follow them to renew the same named context and team. Renewal updates the normal CLI login too. The running bridge reads the new session on the next request. Reconnect only if the agent disconnected.
 
 The `--override` login option clears the context's saved resource defaults. To change teams or context names, select the intended CLI context, rerun setup, and reconnect. Rerun setup if the CLI or Node.js installation moves.
 

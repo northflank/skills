@@ -468,11 +468,14 @@ You can select from a list of popular buildpacks under advanced build settings i
 
 | Buildpack stack | Base image | Supported languages |
 | --- | --- | --- |
+| [heroku/builder:26](https://github.com/heroku/cnb-builder-images) 1 (default) | Ubuntu 26.04 | Go, Java, Node.js, PHP, Python, Ruby, Scala, .NET |
 | [heroku/builder:24](https://github.com/heroku/builder) 1 | Ubuntu 24.04 | Go, Java, Node.js, PHP, Python, Ruby, Scala, .NET |
 | [heroku/builder:22](https://github.com/heroku/builder) 1 | Ubuntu 22.04 | Go, Java, Node.js, PHP, Python, Ruby, Scala, .NET |
-| [paketobuildpacks/builder-jammy-full:latest](https://paketo.io/docs/reference/builders-reference/) | Ubuntu 22.04 | PHP, Java, Node.js, Go, Python, .NET Core, Ruby, NGINX, HTTPD |
-| [paketobuildpacks/builder-jammy-base:latest](https://paketo.io/docs/reference/builders-reference/) | Ubuntu 22.04 | Java, Node.js, Go, Python, .NET Core, Ruby, NGINX |
-| [paketobuildpacks/builder-jammy-tiny:latest](https://paketo.io/docs/reference/builders-reference/) | Ubuntu 22.04 | Go, Java |
+| [paketobuildpacks/ubuntu-resolute-builder:latest](https://github.com/paketo-buildpacks/ubuntu-resolute-builder) | Ubuntu 26.04 | Go, Java, Node.js, .NET, PHP, Ruby |
+| [paketobuildpacks/ubuntu-noble-builder:latest](https://github.com/paketo-buildpacks/ubuntu-noble-builder) | Ubuntu 24.04 | Go, Java, Node.js, .NET, PHP, Python, Ruby, NGINX, HTTPD |
+| [paketobuildpacks/builder-jammy-full:latest](https://paketo.io/docs/reference/builders-reference/) (deprecated) | Ubuntu 22.04 | PHP, Java, Node.js, Go, Python, .NET Core, Ruby, NGINX, HTTPD |
+| [paketobuildpacks/builder-jammy-base:latest](https://paketo.io/docs/reference/builders-reference/) (deprecated) | Ubuntu 22.04 | Java, Node.js, Go, Python, .NET Core, Ruby, NGINX |
+| [paketobuildpacks/builder-jammy-tiny:latest](https://paketo.io/docs/reference/builders-reference/) (deprecated) | Ubuntu 22.04 | Go, Java |
 | [gcr.io/buildpacks/builder:google-22](https://cloud.google.com/docs/buildpacks/builders) | Ubuntu 22.04 | Node.js, Python, Go, Java, .NET, PHP, Ruby |
 | [cnbs/sample-builder:alpine](https://github.com/buildpacks/samples/tree/master/builders/alpine) 2 | Alpine 3.10 | Java, Kotlin |
 | [cnbs/sample-builder:bionic](https://github.com/buildpacks/samples/tree/master/builders/bionic) 2 | Ubuntu 18.04 | Java, Kotlin, Ruby |

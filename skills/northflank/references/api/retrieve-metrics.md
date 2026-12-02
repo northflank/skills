@@ -2,37 +2,37 @@
 
 Source: https://northflank.com/docs/v1/api/retrieve-metrics.md
 
-You can access the metrics for your services, jobs, and addons using the Northflank [API](use-the-api.md), [CLI](use-the-cli.md), and [JavaScript client](use-the-javascript-client.md).
+Use the Northflank [API](use-the-api.md) to query metrics for services, jobs, addons, volumes, and BYOC clusters and nodes. Select the resource, metrics, and time range that you need.
 
-You can view metrics for containers for deployed services and addons, and from builds. You can include the following options, or query parameters:
-
-- You can specify the metrics to return, otherwise a request will return only the default metric, CPU usage
-
-- A request will return metrics for all active containers associated with a resource by default, or you can specify a container ID to query
-
-- Metrics can be retrieved either for a single point in time (default), or for a time range by specifying either the start and end times, or duration, or a combination of both. You can also retrieve metrics for a single specific time.
-
-You can read more detailed specifications for each endpoint in their respective entries:
-
-- [Get service metrics](project/services/get-service-metrics.md)
-
-- [Get service build metrics](project/services/get-service-build-metrics.md)
-
-- [Get job metrics](project/jobs/get-job-metrics.md)
-
-- [Get job build metrics](project/jobs/get-job-build-metrics.md)
-
-- [Get addon metrics](project/addons/get-addon-metrics.md)
+You can also retrieve metrics with the [CLI](retrieve-metrics.md#view-metrics-using-the-cli) and [JavaScript client](retrieve-metrics.md#view-metrics-using-the-javascript-client).
 
 ### View metrics using the API
 
-A query to the metrics API endpoint for a service, job, or addon, will return a JSON object containing the requested types of metric.
+Use [Get metrics for a resource](team/metrics/get-metrics-for-a-resource.md) (`GET /v1/metrics`) to query selected metrics. For a service, job, addon, or volume, supply `targetType`, `projectId`, and `targetId`.
 
-Each metric type will contain information about the metrics returned (`metricInfo`), and an array of `values`. The `values` array consists of objects for each container requested, which hold an array (`data`) of values and timestamps for the requested time range. Each object in `values` also includes a `metadata` object with the `containerID`.
+Select at least one `metricTypes` value. Repeat the parameter to request multiple metrics. Available metrics depend on the target and source. The default source is `runtime`.
 
-By default, the past 20 minutes (1200 seconds) of metrics will be returned for the CPU usage of each available container.
+Set `NF_API_TOKEN` to a [team API token](use-the-api.md#authentication) with permission to read the target's metrics. For an organization token, [include the team in the request route](use-the-api.md#token-scope-and-request-routes). Replace the example project and service IDs with your own.
 
-You can request different types of metric, metrics from a specific container, or metrics from a specific time range by supplying the relevant query parameters.
+For example, query a service's CPU and memory usage over the past 20 minutes:
+
+```shell
+curl --get 'https://api.northflank.com/v1/metrics' \
+  --header "Authorization: Bearer $NF_API_TOKEN" \
+  --data-urlencode 'targetType=service' \
+  --data-urlencode 'projectId=example-project' \
+  --data-urlencode 'targetId=example-service' \
+  --data-urlencode 'metricTypes=cpu' \
+  --data-urlencode 'metricTypes=memory' \
+  --data-urlencode 'queryType=range' \
+  --data-urlencode 'duration=1200'
+```
+
+Use `queryType=range` for a time range or `queryType=single` for one evaluation time. Each metric includes `metricInfo` and a `values` array of timestamped data. Inspect any per-metric errors in the response. If every selected metric query fails, the API returns HTTP `502`.
+
+For a BYOC cluster or node, supply `targetType` and `clusterId`. A node also requires `nodeName`. For other BYOC pods, use `targetType=clusterPod`, `clusterId`, and a recorded Kubernetes pod UID in `podId`.
+
+For service and job builds, use `metricsSource=build`. Addon backup and restore metrics use `metricsSource=backup` or `restore` with `backupId`. Restores also require `restoreId`.
 
 ### View metrics using the CLI
 

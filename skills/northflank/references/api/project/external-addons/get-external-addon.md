@@ -16,8 +16,8 @@ Required permission: Project > ExternalAddons > General > Read
 
 {object} Response object.
 - `data`: {object} (required) Result data.
-  - `description`: (string) (pattern: ^[a-zA-Z0-9.,?\s\\/'"()[\];`%^&*\-_:!]+$) (max length: 200)
   - `tags`: [array of] An array of previously defined tags to help identify and group the resource. (string) (pattern: ^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$) (min length: 3) (max length: 100)
+  - `stageId`: (string) (nullable) (pattern: ^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$) (min length: 3) (max length: 100)
   - `environmentId`: (string)
   - `spec`: {object}
     - `resourceType`: (string) (required) (enum: s3, rds, cloudSql, memorystore)
@@ -52,8 +52,26 @@ Required permission: Project > ExternalAddons > General > Read
         - `workspace_id`: (string) Workspace for an API key not scoped to one workspace. Omit for workspace-scoped keys. (pattern: ^wrkspc_[0-9A-Za-z]+$)
         - `integrationId`: (string) (required) Integration to use for this job. (pattern: ^((org|team)\/)?[a-zA-Z](-?[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*)?$)
     - `config`: {object} (required)
+      - `aws_s3_bucket`: {object}
+      - `aws_s3_bucket_acl`: {object}
+      - `aws_s3_bucket_versioning`: {object}
+      - `aws_s3_bucket_ownership_controls`: {object}
+      - `aws_db_parameter_group`: {object}
+      - `aws_rds_cluster_parameter_group`: {object}
+      - `aws_db_option_group`: {object}
+      - `aws_db_instance`: {object}
+      - `aws_backup_selection`: {object}
+      - `aws_rds_cluster`: {object}
+      - `aws_rds_cluster_instance`: {object}
+      - `aws_db_subnet_group`: {object}
+      - `google_sql_database_instance`: {object}
+      - `google_sql_database`: {object}
+      - `google_sql_user`: {object}
+      - `google_memorystore_instance`: {object}
+      - `random_password`: {object}
     - `outputs`: {object}
     - `workloadIdentityId`: (string) (pattern: ^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$) (min length: 3) (max length: 100)
+  - `description`: (string) (pattern: ^[a-zA-Z0-9.,?\s\\/'"()[\];`%^&*\-_:!]+$) (max length: 200)
   - `name`: (string) (required) (pattern: ^[a-zA-Z0-9]+((-|\s)[a-zA-Z0-9]+)*$) (min length: 3) (max length: 100)
 
 ### API reference

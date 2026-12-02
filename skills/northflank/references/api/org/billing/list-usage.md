@@ -54,6 +54,11 @@ Required permission: Organisation > Admin > Billing > Read
          - `memory`: (number) The memory usage price. (format: float)
          - `storage`: (number) The storage usage price. (format: float)
          - `gpu`: (number) The GPU usage price. (format: float)
+         - `diskPerformance`: {object} Provisioned addon disk performance price.
+           - `iops`: (number) (format: float)
+           - `throughput`: (number) (format: float)
+           - `total`: (number) (format: float)
+         - `discounts`: {object}
        - `usage`: {object}
          - `vcpuHours`: (number) vCPU hours consumed. (format: float)
          - `memoryGiBHours`: (number) Memory GiB-hours consumed. (format: float)
@@ -77,6 +82,11 @@ Required permission: Organisation > Admin > Billing > Read
              - `memory`: (number) The memory usage price. (format: float)
              - `storage`: (number) The storage usage price. (format: float)
              - `gpu`: (number) The GPU usage price. (format: float)
+             - `diskPerformance`: {object} Provisioned addon disk performance price.
+               - `iops`: (number) (format: float)
+               - `throughput`: (number) (format: float)
+               - `total`: (number) (format: float)
+             - `discounts`: {object}
            - `usage`: {object}
              - `vcpuHours`: (number) vCPU hours consumed. (format: float)
              - `memoryGiBHours`: (number) Memory GiB-hours consumed. (format: float)
@@ -100,6 +110,11 @@ Required permission: Organisation > Admin > Billing > Read
                  - `memory`: (number) The memory usage price. (format: float)
                  - `storage`: (number) The storage usage price. (format: float)
                  - `gpu`: (number) The GPU usage price. (format: float)
+                 - `diskPerformance`: {object} Provisioned addon disk performance price.
+                   - `iops`: (number) (format: float)
+                   - `throughput`: (number) (format: float)
+                   - `total`: (number) (format: float)
+                 - `discounts`: {object}
                - `usage`: {object}
                  - `vcpuHours`: (number) vCPU hours consumed. (format: float)
                  - `memoryGiBHours`: (number) Memory GiB-hours consumed. (format: float)
@@ -122,6 +137,11 @@ Required permission: Organisation > Admin > Billing > Read
                      - `memory`: (number) The memory usage price. (format: float)
                      - `storage`: (number) The storage usage price. (format: float)
                      - `gpu`: (number) The GPU usage price. (format: float)
+                     - `diskPerformance`: {object} Provisioned addon disk performance price.
+                       - `iops`: (number) (format: float)
+                       - `throughput`: (number) (format: float)
+                       - `total`: (number) (format: float)
+                     - `discounts`: {object}
                    - `usage`: {object}
                      - `vcpuHours`: (number) vCPU hours consumed. (format: float)
                      - `memoryGiBHours`: (number) Memory GiB-hours consumed. (format: float)
@@ -145,6 +165,11 @@ Required permission: Organisation > Admin > Billing > Read
                          - `memory`: (number) The memory usage price. (format: float)
                          - `storage`: (number) The storage usage price. (format: float)
                          - `gpu`: (number) The GPU usage price. (format: float)
+                         - `diskPerformance`: {object} Provisioned addon disk performance price.
+                           - `iops`: (number) (format: float)
+                           - `throughput`: (number) (format: float)
+                           - `total`: (number) (format: float)
+                         - `discounts`: {object}
                        - `usage`: {object}
                          - `vcpuHours`: (number) vCPU hours consumed. (format: float)
                          - `memoryGiBHours`: (number) Memory GiB-hours consumed. (format: float)

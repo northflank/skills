@@ -314,7 +314,7 @@ Workflows are built from nodes connected together. Each node performs a specific
 
 ### Configure workflows: Node types
 
-Workflows support a subset of [template nodes](infrastructure-as-code.md#template-nodes). The editor shows nodes available to your account.
+Workflows support a subset of [template nodes](infrastructure-as-code.md#template-nodes).
 
 | Node group | Purpose |
 | --- | --- |
@@ -325,13 +325,13 @@ Workflows support a subset of [template nodes](infrastructure-as-code.md#templat
 | Condition | Wait for a resource state or operation result |
 | Approval | Wait for the required number of approvals |
 | Message | Send a notification |
-| Run template | Start another template or workflow |
+| Run template | Start another workflow |
 
 #### Configure workflows: Run a template
 
-Use Run template to start an existing template or workflow. In the node form, select Template type. Select the target template or workflow. Expand Arguments to supply values for the child run.
+Use Run template to start another workflow. In the node form, select the target in Workflow. Expand Arguments to supply values for that run.
 
-In JSON, set `spec.templateType` to `template` or `workflow`. Set the target identifier in `spec.templateId`.
+In JSON, set `spec.templateType` to `workflow` and set the target identifier in `spec.templateId`.
 
 For a workflow in another project, use `project-id/workflow-id` as its identifier. The target workflow must allow access from the calling project.
 
@@ -2936,6 +2936,8 @@ For Pull request ID, Branch name, or Timestamp, select Prefix or Suffix. This pl
 #### Set up preview blueprints: Concurrency policy
 
 Select Concurrency policy to control runs that overlap. Preview blueprints use the same [concurrency choices as workflows](release.md#configure-workflows-concurrency-policy). This control does not limit the number of active previews.
+
+Queue, Latest, and Replace apply separately to each preview environment. Runs for different branches or pull requests can proceed in parallel. Forbid applies across the blueprint and blocks new runs while any preview run is pending or active.
 
 #### Set up preview blueprints: Preview expiry
 

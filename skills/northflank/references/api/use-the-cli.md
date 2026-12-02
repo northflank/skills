@@ -120,7 +120,7 @@ They help agents understand Northflank primitives such as services, jobs, add-on
 
 Skills can be used with agentic coding tools like Claude Code, Codex, and Cursor to create, configure, deploy, and troubleshoot applications on Northflank using the right platform concepts and commands.
 
-To install the skill or plugin and connect MCP with your saved team login, use `nf agent setup --agent claude`. Replace `claude` with `codex`, `cursor`, or `opencode`.
+To install the skill or plugin and connect MCP, use `nf agent setup --agent claude`. Replace `claude` with `codex`, `cursor`, or `opencode`.
 
 Follow the [MCP setup guide](../guides/ai-agents.md#connect-your-agent-with-mcp-connect-with-your-cli-login) for the required CLI version, login, and connection checks. You can also give your agent the [setup prompt](../guides/ai-agents.md#connect-your-agent-with-mcp-ask-your-agent-to-set-up-northflank).
 

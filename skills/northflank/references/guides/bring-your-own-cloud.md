@@ -31,7 +31,7 @@ You can create an [AWS launch template](https://docs.aws.amazon.com/eks/latest/u
 
 Common uses for custom launch templates include:
 
-- [Configuring node disks](bring-your-own-cloud.md#use-aws-launch-templates-configure-node-disks), such as volume type, IOPS, and throughput, or using local SSDs
+- [Configuring node disks](bring-your-own-cloud.md#use-aws-launch-templates-configure-node-disks) beyond the [settings available in Northflank](bring-your-own-cloud.md#deploy-and-scale-node-pools-configure-aws-node-disks)
 
 - [Configuring Capacity Blocks](bring-your-own-cloud.md#use-aws-launch-templates-configure-capacity-blocks) to reserve GPU nodes for a specific time period
 
@@ -39,8 +39,7 @@ Common uses for custom launch templates include:
 
 > [!note]
 >
-> Custom AWS launch templates are available on [enterprise plans](enterprise.md). Contact Northflank if the feature is not enabled on
-> your account.
+> Custom AWS launch templates are available on [enterprise plans](enterprise.md).
 
 ### Use AWS launch templates: Configure Northflank permissions
 
@@ -96,7 +95,7 @@ The volume defined in the launch template will override the disk specified for a
 
 ### Use AWS launch templates: Configure node disks
 
-Use a launch template to customise node storage beyond the options available in Northflank, for example to configure provisioned IOPS and throughput.
+Northflank can [configure boot disk performance and local SSDs](bring-your-own-cloud.md#deploy-and-scale-node-pools-configure-aws-node-disks) on eligible new AWS pools. Use an external launch template if you need a different volume type or storage configuration.
 
 Configure the volume in your launch template as described [above](bring-your-own-cloud.md#use-aws-launch-templates-create-a-launch-template), and select the volume type, size, IOPS, and throughput as required.
 
@@ -333,6 +332,20 @@ AWS policy
 }
 ```
 
+#### Amazon Web Services on Northflank: Change the authentication method
+
+You can switch an existing AWS integration between a cross-account role and an IAM user access key. The new credentials must belong to the same AWS account and grant the permissions required by the integration's selected features.
+
+1. Open the integration's Edit tab.
+
+2. Under Credentials, select Cross-account role or Access key.
+
+3. Enter the complete credentials for the new method.
+
+4. Select Verify all permissions.
+
+5. Select Update.
+
 ### Amazon Web Services on Northflank: Add your account with a cross-account role
 
 A cross-account role grants Northflank access to your AWS account through temporary credentials. Use this method when it is available for your selected features.
@@ -505,7 +518,7 @@ Workloads on private nodes can communicate within your VPC and initiate internet
 
 #### Amazon Web Services on Northflank: Security
 
-You can enable the control plane IP allow list option to block all except Northflank’s egress IP from accessing the cluster’s Kubernetes API endpoint.
+Select Enable control plane IP allow list to restrict access to the cluster’s Kubernetes API. Northflank includes its control plane address. Add any other addresses that need access under IP ranges.
 
 #### Amazon Web Services on Northflank: IP addresses
 
@@ -516,7 +529,7 @@ The default subnets in the default VPC are public, i.e. nodes will be assigned a
 
 - You should select between 2 and 4 availability zones for your cluster’s control plane.
 - You can create node pools across 2 or more availability zones for high-availability of workloads.
-- You should enable the control plane IP allow list option to block all bar Northflank’s egress IP from accessing the cluster’s Kubernetes API endpoint.
+- Enable the control plane IP allow list to restrict access to the Kubernetes API.
 
 Custom VPC example
 
@@ -538,7 +551,7 @@ Custom VPC example
 - Select 3 private subnets for your cluster’s control plane
 - Create node pools on private subnets.
 - Create 2 or more node pools across multiple (private) subnets for high-availability of workloads.
-- Enable the control plane IP allow list option to block all bar Northflank’s egress IP from accessing the cluster’s Kubernetes API endpoint.
+- Enable the control plane IP allow list to restrict access to the Kubernetes API.
 
 #### Amazon Web Services on Northflank: Cluster subnet selection
 
@@ -798,7 +811,7 @@ Northflank does not provision nodes on imported clusters (BYOK), so these requir
 
 ### BYOC and BYOK requirements: BYOK requirements
 
-If you're importing an existing Kubernetes cluster (BYOK), your cluster must have these components pre-installed and meet additional requirements. See [import an existing cluster (BYOK)](bring-your-own-cloud.md#import-an-existing-cluster-byok) for the import process.
+The Northflank control plane must be able to reach the Kubernetes API at a public HTTPS endpoint. See [import an existing cluster (BYOK)](bring-your-own-cloud.md#import-an-existing-cluster-byok) for the setup procedure.
 
 #### BYOC and BYOK requirements: Kubernetes version
 
@@ -1440,29 +1453,17 @@ If the IPs match, your static egress configuration is working correctly.
 
 Source: https://northflank.com/docs/v1/application/bring-your-own-cloud/configure-workload-identity.md
 
-Workload identity allows your services and jobs to securely access resources in your AWS or GCP account without managing credentials manually. Northflank assumes a role in your cloud account using OIDC (OpenID Connect), automatically injecting credentials that cloud SDKs recognize.
+Workload identity lets your services and jobs access supported providers without storing long-lived credentials in your application. Northflank supplies temporary identity tokens through OIDC (OpenID Connect). Configure your provider to trust these tokens and grant the permissions that your workloads need.
 
 ### Configure workload identity: How it works
 
-When you configure workload identity:
+Select a provider, configure its identity and permissions, and choose which projects and tags can use it. Northflank supplies identity tokens to matching workloads and refreshes them before expiration.
 
-1. Select a cloud provider integration (AWS or GCP)
-
-2. Northflank installs an OIDC provider in your cloud account (if not already installed)
-
-3. You define permissions for the workload identity
-
-4. You configure which projects and tags can use the identity
-
-5. Northflank automatically injects credentials into matching workloads
-
-6. Credentials are refreshed before expiration
-
-Your workloads can then access cloud resources (S3 buckets, Cloud Storage, databases, etc.) without hardcoded credentials.
+For AWS, GCP, and Azure, use a cloud integration to let Northflank configure identity resources or connect existing ones. For OpenAI, Anthropic, or Generic OIDC, configure trust in your provider account and use the tokens to authenticate your application.
 
 ### Configure workload identity: Create a workload identity
 
-Use an AWS or GCP [cloud integration](bring-your-own-cloud.md#use-other-cloud-providers-with-northflank) with the workload identity features available to your account. Select Workload Identity for access to existing identity resources. To let Northflank create and manage identity resources, also select Workload Identity Managed and grant the required cloud permissions.
+For AWS, GCP, or Azure, use a [cloud integration](bring-your-own-cloud.md#use-other-cloud-providers-with-northflank). Select Workload Identity for access to existing identity resources. To let Northflank create and manage identity resources, also select Workload Identity Managed and grant the required cloud permissions.
 
 For AWS, use a [cross-account role](bring-your-own-cloud.md#amazon-web-services-on-northflank-add-your-account-with-a-cross-account-role) or [access key](bring-your-own-cloud.md#amazon-web-services-on-northflank-add-your-account-with-an-iam-user). For GCP, use Service account key. These integration credentials are separate from the temporary credentials that workloads receive.
 
@@ -1480,7 +1481,9 @@ To create a workload identity:
 
 2. **Description**: (Optional) Describe what this identity is used for
 
-3. Provider: Select Amazon Web Services, AWS European Sovereign Cloud, or Google Cloud Platform.
+3. Provider: Select your provider. Azure, OpenAI, Anthropic, and Generic OIDC setup is described below.
+
+The integration and permission steps below apply to AWS and GCP. For other providers, use their setup section and configure the same project and tag restrictions.
 
 Set Priority to an integer from `0` to `100`. The default is `10`.
 
@@ -1516,7 +1519,7 @@ Configure which project can use this identity. By default, the identity is not a
 
 - Add tags that workloads must have
 
-- Toggle **Force matching all tags** to require workloads to have ALL specified tags (not just one)
+- Toggle Match all tags to require workloads to have ALL specified tags (not just one)
 
 - Disable to allow all workloads
 
@@ -1568,7 +1571,7 @@ Create an IAM role in your cloud account with the trust policy shown in the UI, 
 
 #### Configure workload identity: Create and install
 
-Click **Create and install** to:
+For a managed AWS or GCP role, select Create and install to:
 
 - Create the workload identity in Northflank
 
@@ -1577,6 +1580,64 @@ Click **Create and install** to:
 - Create the IAM role with the specified permissions
 
 Or click **Create** to save the configuration without installing.
+
+#### Configure workload identity: Azure
+
+Select an Azure integration with Workload Identity enabled. For Northflank to manage the identity, also enable Workload Identity Managed.
+
+Managed setup requires the integration to create managed identities and role assignments at the selected scopes. Register `Microsoft.ManagedIdentity` in the Azure subscription before installation.
+
+Each role assignment requires a `scope` and full `roleDefinitionId` from the integration's Azure subscription.
+
+| Role mode | Setup |
+| --- | --- |
+| Managed role | Enter an existing Resource group name, Azure region, and Role assignments (JSON array). Select Create and install. |
+| Existing role | Enter the user-assigned Managed identity resource ID from the integration's subscription and tenant. Add a federated credential for each displayed subject, issuer, and audience, then select Create. |
+
+Wait until the identity is ready before deploying workloads that use it.
+
+#### Configure workload identity: OpenAI and Anthropic
+
+Your provider account must support federation with a custom OIDC issuer. Northflank does not configure or verify trust in your provider account.
+
+1. Select OpenAI or Anthropic as the provider.
+
+2. Enter the OIDC audience and the identifiers from your provider account.
+
+3. Configure project and tag restrictions.
+
+4. Configure trust in your provider using the issuer, audience, and exact subjects shown in Northflank.
+
+5. Select Create.
+
+| Provider | Required identifiers | Application setup |
+| --- | --- | --- |
+| OpenAI | Identity provider ID and service account ID | Configure the SDK's `workloadIdentity` with `OPENAI_IDENTITY_PROVIDER_ID`, `OPENAI_SERVICE_ACCOUNT_ID`, and a token reader that reads `OPENAI_IDENTITY_TOKEN_FILE` for each exchange. |
+| Anthropic | Federation rule ID, organization ID, service account ID, and workspace ID | Use an SDK that supports federation environment variables. Remove `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` so that they do not override federation. |
+
+The provider must accept the configured token lifetime, which defaults to one hour for OpenAI and Anthropic.
+
+Follow the [OpenAI](https://developers.openai.com/api/docs/guides/workload-identity-federation) or [Anthropic](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) instructions for provider and SDK setup. Deploy or restart the workload to receive the identity configuration.
+
+#### Configure workload identity: Generic OIDC
+
+Use Generic OIDC to authenticate workloads with other providers that trust external OIDC tokens. Providers that require custom token claims or single-use tokens are not supported.
+
+1. Select Generic OIDC as the provider.
+
+2. Enter the OIDC audience expected by your provider.
+
+3. Configure project and tag restrictions.
+
+4. Configure provider trust with the issuer, audience, and exact subjects shown under Provider setup.
+
+5. Use the displayed discovery or JWKS URL to retrieve the public signing keys.
+
+6. Select Create.
+
+7. Deploy or restart the workloads that use the identity.
+
+The provider must accept the configured token lifetime, which defaults to one hour. Northflank refreshes the token in the file identified by `OIDC_TOKEN_FILE` before it expires. Your application must reread this file for each token exchange and refresh any credentials that the provider returns.
 
 ### Configure workload identity: Update workload identity
 
@@ -1641,21 +1702,17 @@ An identity from a linked external addon still takes precedence over a project o
 
 #### Configure workload identity: Injected credentials
 
-When a workload identity is active, Northflank automatically injects:
+When an identity is active, Northflank supplies the environment variables and files for its provider:
 
-**Managed environment variables:**
+| Provider | Application configuration |
+| --- | --- |
+| AWS | `AWS_ROLE_ARN` and `AWS_WEB_IDENTITY_TOKEN_FILE` |
+| GCP | `GOOGLE_APPLICATION_CREDENTIALS` points to a credential configuration file. |
+| Azure | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_FEDERATED_TOKEN_FILE`, and `AZURE_AUTHORITY_HOST` |
+| OpenAI or Anthropic | Use the [provider-specific SDK setup](bring-your-own-cloud.md#configure-workload-identity-openai-and-anthropic). |
+| Generic OIDC | `OIDC_TOKEN_FILE` points to the identity token. Configure [provider trust and token handling](bring-your-own-cloud.md#configure-workload-identity-generic-oidc). |
 
-- `AWS_ROLE_ARN` - The IAM role ARN (for AWS)
-
-- `AWS_WEB_IDENTITY_TOKEN_FILE` - Path to the token file (for AWS)
-
-- (GCP equivalents for Google Cloud)
-
-**Managed files:**
-
-- `/awstoken` - Web identity token file
-
-Official cloud SDKs automatically detect and use these credentials. If you're connecting to cloud providers through other means, you can read these injected values directly.
+Use a compatible cloud SDK to exchange the identity token for provider credentials. If you read token files directly, read them again for each exchange so that your application uses the refreshed token.
 
 ### Configure workload identity: Example: S3 access from a service
 
@@ -1721,7 +1778,7 @@ No credential configuration needed - it just works.
 
 - Use tag restrictions for workload-specific access
 
-- Enable "Force matching all tags" when you need to be more restrictive on workload selection
+- Enable Match all tags when you need to be more restrictive on workload selection
 
 **Updating permissions:**
 
@@ -1741,7 +1798,7 @@ Verify both project and tag restrictions are properly configured:
 
 - If both are enabled, the workload must satisfy BOTH rules
 
-- If "Force matching all tags" is enabled, the workload must have ALL specified tags
+- If Match all tags is enabled, the workload must have ALL specified tags
 
 #### Configure workload identity: A different identity is selected
 
@@ -2067,13 +2124,21 @@ For example, a deployment service with a selected compute plan of 4 vCPU will no
 
 You can select the size of disk to assign to each node in the pool. Each node will use a disk of the specified size as ephemeral storage for workloads, cached image layers, and container logs.
 
-You should choose a disk size based on your estimated requirements for ephemeral storage usage. Disk read/write speeds generally increase with the size of the volume, that is, smaller volumes will have slower read/write speeds and larger volumes will have faster read/write speeds.
+You should choose a disk size based on your estimated requirements for ephemeral storage usage. Disk performance depends on the provider and disk type.
 
 There are cloud provider specific limits on how many persistent volumes can be attached to nodes, which vary by node type.
 
 > [!note] Persistent volumes and addon disks
 >
 > Persistent volumes and addon volumes are set via network attached disks, and are unrelated to the disk size and type configured for node pools.
+
+#### Deploy and scale node pools: Configure AWS node disks
+
+On supported new AWS node pools, Northflank can set the performance of the gp3 boot disk and use local NVMe SSDs for temporary storage. These options require the latest AWS BYOC permissions policy. If your integration uses an older policy, [update its permissions](bring-your-own-cloud.md#amazon-web-services-on-northflank-generate-and-view-required-permissions) first. If you select an external launch template, configure disks in [that template](bring-your-own-cloud.md#use-aws-launch-templates-configure-node-disks).
+
+You can set boot disk performance only when you create the pool. Under Advanced, enable Use custom IOPS and throughput to set IOPS (input/output operations per second) and Throughput (MiB/s). Leave the option off to let Northflank select the values. Higher IOPS or throughput can incur AWS charges.
+
+Northflank uses local SSDs for container images and temporary workload data on eligible new pools. The Local NVMe SSDs notice under Advanced shows whether the pool will use them. You lose data on local SSDs when a node stops or is replaced. Use persistent volumes for data you need to keep.
 
 ### Deploy and scale node pools: Choose availability zone
 
@@ -2102,6 +2167,22 @@ Spot instances can be a good option to reduce costs for development and testing 
 You can allow or disallow different workloads from being scheduled on a node pool in the advanced menu when creating or updating a node pool. This allows you to deploy on node pools with an optimal configuration for a specific type of workload.
 
 You can set scheduling rules for services, jobs, addons, and builds for each node pool. You can also select whether to restrict the [scheduling of GPU workloads](gpu-workloads.md#deploy-gpus-in-your-own-cloud-gpu-workload-scheduling) for jobs and services on GPU-enabled nodes.
+
+#### Deploy and scale node pools: Restrict scheduling with taints
+
+A taint prevents new pods from scheduling on a node unless they have a matching toleration. Node pool taints require a supported BYOC or BYOK cluster.
+
+Northflank enforces an untainted pool for system components. This pool must allow services and use on-demand nodes without GPUs. For BYOC, it must retain at least one node, including when autoscaling. Azure system pools and the BYOK default pool cannot be tainted.
+
+1. [Set matching tolerations](bring-your-own-cloud.md#deploy-workloads-to-your-cluster-allow-workloads-on-tainted-node-pools) for workloads that need access to the pool.
+
+2. When you add or edit the node pool, expand Advanced and select Add taint under Taints.
+
+3. Select a key from `custom-1` through `custom-20` and enter a value. Use each key once per pool. Use up to 63 ASCII letters, digits, hyphens, underscores, or periods. Start and end the value with a letter or digit.
+
+4. Save the node pool configuration. For an existing cluster, select Update node pools and wait for the change to apply.
+
+Taints affect new placements. Adding a taint does not itself evict pods. If the cluster shows Node-pool taint preparation required, contact Northflank before you retry the change.
 
 ### Deploy and scale node pools: Add labels
 
@@ -2157,6 +2238,20 @@ You can use [tags](release.md#tag-workloads-and-resources) to manage the deploym
 You can mark workloads to prefer to be deployed using spot/preemptible instances, or create your own node pool affinities to deploy workloads on specific node pools.
 
 Node pool labels and node pool affinities allow you to create deployment strategies based on the configured resources and availability zones for your node pools. For example, you may want to ensure that some workloads are deployed with more resources, or you may need to deploy workloads in a specific availability zone.
+
+#### Deploy workloads to your cluster: Allow workloads on tainted node pools
+
+Use a resource tag to give workloads a matching toleration for [node pool taints](bring-your-own-cloud.md#deploy-and-scale-node-pools-restrict-scheduling-with-taints). A toleration gives a workload permission to schedule on a pool. To require a specific pool, also configure a [node affinity rule](bring-your-own-cloud.md#deploy-workloads-to-your-cluster-create-node-affinity-rules).
+
+1. Open Tags and create or edit a resource tag.
+
+2. Expand Scheduling. Under Tolerations, select Add toleration.
+
+3. Select the same key and enter the same value as the node pool taint. Add a matching entry for each taint on the pool.
+
+4. Select Create tag or Update tag.
+
+5. [Apply the tag to the workload](release.md#tag-workloads-and-resources-add-a-tag-to-a-workload-or-resource).
 
 ### Deploy workloads to your cluster: Use spot instances
 
@@ -2546,8 +2641,6 @@ You can import an existing Kubernetes cluster (BYOK, bring your own Kubernetes) 
 
 BYOK differs from [bring your own cloud (BYOC)](bring-your-own-cloud.md#use-other-cloud-providers-with-northflank), where Northflank provisions and manages a new Kubernetes cluster in your cloud account. With BYOK you are responsible for provisioning and operating the cluster itself, see [managed by Northflank vs. managed by you](bring-your-own-cloud.md#import-an-existing-cluster-byok-managed-by-northflank-vs-managed-by-you).
 
-Cluster import is enabled by default for most accounts. If the `Import Cluster (BYOK)` option is not available on your account, [contact Northflank](https://northflank.com/contact).
-
 > [!warning]
 >
 > **We strongly recommend importing a new, dedicated cluster.** Do not import
@@ -2574,7 +2667,7 @@ Before importing a cluster, make sure it meets the [BYOK requirements](bring-you
 
 - Have CoreDNS installed in `kube-system`, with the DNS `Service` named `kube-dns` (the Kubernetes default). Northflank replaces the CoreDNS installation with its own managed CoreDNS during import.
 
-- Have its Kubernetes API reachable from the Northflank control plane
+- Have a public HTTPS endpoint for the Kubernetes API that the Northflank control plane can reach
 
 - Be able to provision external, public IPs for `LoadBalancer` services (L4 load balancers)
 
@@ -2606,6 +2699,8 @@ Your kubeconfig file must:
 
 - Contain exactly one context, cluster, and user, with a valid current context. The context must not specify a namespace.
 
+- Include the API server CA certificate in `certificate-authority-data`.
+
 - Include the authentication token directly. Kubeconfig files that rely on authentication helpers are not supported.
 
 - Authenticate as a user with `cluster-admin` permissions on the cluster
@@ -2614,7 +2709,7 @@ Your kubeconfig file must:
 
 When you create the integration, Northflank connects to your cluster and creates a dedicated service account in the `kube-system` namespace with a `cluster-admin` role binding. Northflank uses this service account to manage your cluster from then on, so the token in your kubeconfig file only needs to remain valid until the integration is created. Do not delete the service account created by Northflank, as this will break access to your cluster.
 
-You can edit the integration at any time to upload a new kubeconfig file, if required.
+If you need to replace your kubeconfig, open the integration's Edit tab. Upload the new file and select Update. You cannot retrieve the stored file from Northflank.
 
 > [!note]
 >
@@ -2863,7 +2958,7 @@ Uncordon removes the cordon from the node pool and allows workloads to be schedu
 
 #### Manage your cluster: Drain
 
-Draining a node pool will send a signal to gracefully terminate all workloads on the node pool. Workloads will respect the [user-configured grace period](scale.md#scale-instances-set-the-grace-period-for-containers) if one is set.
+Draining a node pool asks Kubernetes to evict workloads from the pool. A [pod disruption budget](scale.md#scale-instances-configure-a-pod-disruption-budget) can block eviction. Workloads that Kubernetes evicts use their [configured grace period](scale.md#scale-instances-set-the-grace-period-for-containers).
 
 > [!note] Migrating addons and volumes
 >

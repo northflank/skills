@@ -35,6 +35,9 @@ Required permission: Project > Addons > General > Create
      - `enabled`: (boolean) (required) Enable automatic disk scaling when usage exceeds the configured threshold.
      - `thresholdPercent`: (number) Disk usage percentage that triggers a resize. Defaults to 90. (format: float) (enum: 75, 90)
      - `maxSizeMib`: (integer) Maximum disk size in mebibytes. When set, autoscaling will not expand storage beyond this value. Must be greater than the current storage size.
+   - `diskPerformance`: {object} (nullable) Custom disk performance. Provide both values to select custom mode. Omit for automatic defaults on a new addon, or to preserve an existing addon on PUT/PATCH. Set null to reset to automatic defaults.
+     - `provisionedIops`: (integer) (required) Provisioned IOPS for the disk. Only configurable on storage classes with dynamic disk performance support. Valid values depend on the storage class and disk size.
+     - `provisionedThroughput`: (integer) (required) Provisioned throughput for the disk in MiB/s. Only configurable on storage classes with dynamic disk performance support. Valid values depend on the storage class and provisioned IOPS.
  - `podDisruptionBudget`: {object} Requests voluntary-disruption protection for supported BYOC MongoDB and Patroni PostgreSQL addons on Kubernetes 1.31 or newer. Protection is derived from the live database StatefulSet and requires at least three replicas. MySQL HA protection is mandatory.
    - `enabled`: (boolean) (required)
  - `source`: (multiple options) Fork source backup for the addon {object} Optional object containing data about an existing addon to fork. If provided, the addon will be created from that existing addon backup.
@@ -129,6 +132,9 @@ Required permission: Project > Addons > General > Create
        - `enabled`: (boolean) (required) Enable automatic disk scaling when usage exceeds the configured threshold.
        - `thresholdPercent`: (number) Disk usage percentage that triggers a resize. Defaults to 90. (format: float) (enum: 75, 90)
        - `maxSizeMib`: (integer) Maximum disk size in mebibytes. When set, autoscaling will not expand storage beyond this value. Must be greater than the current storage size.
+     - `diskPerformance`: {object} (nullable) Custom disk performance. Provide both values to select custom mode. Omit for automatic defaults on a new addon, or to preserve an existing addon on PUT/PATCH. Set null to reset to automatic defaults.
+       - `provisionedIops`: (integer) (required) Provisioned IOPS for the disk. Only configurable on storage classes with dynamic disk performance support. Valid values depend on the storage class and disk size.
+       - `provisionedThroughput`: (integer) (required) Provisioned throughput for the disk in MiB/s. Only configurable on storage classes with dynamic disk performance support. Valid values depend on the storage class and provisioned IOPS.
    - `source`: (multiple options) Fork source backup for the addon {object} Optional object containing data about an existing addon to fork. If provided, the addon will be created from that existing addon backup.
       - `projectId`: (string) ID of the project of the source addon. Only required if not the same as target addon (pattern: ^[A-Za-z0-9-]+$)
       - `addonId`: (string) (required) ID of the addon to fork. (pattern: ^[A-Za-z0-9-]+$)
@@ -237,7 +243,7 @@ Request body
 curl --header "Content-Type: application/json" \
   --header "Authorization: Bearer NORTHFLANK_API_TOKEN" \
   --request PUT \
-  --data '{"name":"Example Addon","description":"An addon description","projectId":"example-project","type":"postgresql","version":"latest","billing":{"deploymentPlan":"nf-compute-20","storageClass":"nvme","storage":6144,"replicas":1},"source":{"projectId":"existing-project","addonId":"existing-addon","backupId":"existing-backup","backupType":"snapshot"},"ipPolicies":[{"addresses":["127.0.0.1"],"action":"DENY"}],"backupSchedules":[{"scheduling":{"interval":"weekly","minute":[30],"hour":[18],"day":[4]},"backupType":"snapshot","additionalDestinations":[{"destinationId":"example-backup-destination","retentionTime":7,"type":"custom"}],"compressionType":"gz","retentionTime":7}]}' \
+  --data '{"name":"Example Addon","description":"An addon description","projectId":"example-project","type":"postgresql","version":"latest","billing":{"deploymentPlan":"nf-compute-20","storageClass":"nvme","storage":6144,"replicas":1,"diskPerformance":{"provisionedIops":3000,"provisionedThroughput":140}},"source":{"projectId":"existing-project","addonId":"existing-addon","backupId":"existing-backup","backupType":"snapshot"},"ipPolicies":[{"addresses":["127.0.0.1"],"action":"DENY"}],"backupSchedules":[{"scheduling":{"interval":"weekly","minute":[30],"hour":[18],"day":[4]},"backupType":"snapshot","additionalDestinations":[{"destinationId":"example-backup-destination","retentionTime":7,"type":"custom"}],"compressionType":"gz","retentionTime":7}]}' \
   "https://api.northflank.com/v1/projects/{projectId}/addons"
 ```
 
@@ -252,7 +258,11 @@ const payload = {
     "deploymentPlan": "nf-compute-20",
     "storageClass": "nvme",
     "storage": 6144,
-    "replicas": 1
+    "replicas": 1,
+    "diskPerformance": {
+      "provisionedIops": 3000,
+      "provisionedThroughput": 140
+    }
   },
   "source": {
     "projectId": "existing-project",
@@ -314,7 +324,7 @@ import requests
 
 url = "https://api.northflank.com/v1/projects/{projectId}/addons"
 
-payload = "{\"name\":\"Example Addon\",\"description\":\"An addon description\",\"projectId\":\"example-project\",\"type\":\"postgresql\",\"version\":\"latest\",\"billing\":{\"deploymentPlan\":\"nf-compute-20\",\"storageClass\":\"nvme\",\"storage\":6144,\"replicas\":1},\"source\":{\"projectId\":\"existing-project\",\"addonId\":\"existing-addon\",\"backupId\":\"existing-backup\",\"backupType\":\"snapshot\"},\"ipPolicies\":[{\"addresses\":[\"127.0.0.1\"],\"action\":\"DENY\"}],\"backupSchedules\":[{\"scheduling\":{\"interval\":\"weekly\",\"minute\":[30],\"hour\":[18],\"day\":[4]},\"backupType\":\"snapshot\",\"additionalDestinations\":[{\"destinationId\":\"example-backup-destination\",\"retentionTime\":7,\"type\":\"custom\"}],\"compressionType\":\"gz\",\"retentionTime\":7}]}".encode("utf-8")
+payload = "{\"name\":\"Example Addon\",\"description\":\"An addon description\",\"projectId\":\"example-project\",\"type\":\"postgresql\",\"version\":\"latest\",\"billing\":{\"deploymentPlan\":\"nf-compute-20\",\"storageClass\":\"nvme\",\"storage\":6144,\"replicas\":1,\"diskPerformance\":{\"provisionedIops\":3000,\"provisionedThroughput\":140}},\"source\":{\"projectId\":\"existing-project\",\"addonId\":\"existing-addon\",\"backupId\":\"existing-backup\",\"backupType\":\"snapshot\"},\"ipPolicies\":[{\"addresses\":[\"127.0.0.1\"],\"action\":\"DENY\"}],\"backupSchedules\":[{\"scheduling\":{\"interval\":\"weekly\",\"minute\":[30],\"hour\":[18],\"day\":[4]},\"backupType\":\"snapshot\",\"additionalDestinations\":[{\"destinationId\":\"example-backup-destination\",\"retentionTime\":7,\"type\":\"custom\"}],\"compressionType\":\"gz\",\"retentionTime\":7}]}".encode("utf-8")
 headers = {"Content-Type": "application/json", "Authorization": "Bearer NORTHFLANK_API_TOKEN"}
 
 response = requests.request("PUT", url, headers = headers, data = payload)
@@ -335,7 +345,7 @@ import (
 func main() {
   url := "https://api.northflank.com/v1/projects/{projectId}/addons"
 
-  var jsonStr = []byte("{\"name\":\"Example Addon\",\"description\":\"An addon description\",\"projectId\":\"example-project\",\"type\":\"postgresql\",\"version\":\"latest\",\"billing\":{\"deploymentPlan\":\"nf-compute-20\",\"storageClass\":\"nvme\",\"storage\":6144,\"replicas\":1},\"source\":{\"projectId\":\"existing-project\",\"addonId\":\"existing-addon\",\"backupId\":\"existing-backup\",\"backupType\":\"snapshot\"},\"ipPolicies\":[{\"addresses\":[\"127.0.0.1\"],\"action\":\"DENY\"}],\"backupSchedules\":[{\"scheduling\":{\"interval\":\"weekly\",\"minute\":[30],\"hour\":[18],\"day\":[4]},\"backupType\":\"snapshot\",\"additionalDestinations\":[{\"destinationId\":\"example-backup-destination\",\"retentionTime\":7,\"type\":\"custom\"}],\"compressionType\":\"gz\",\"retentionTime\":7}]}")
+  var jsonStr = []byte("{\"name\":\"Example Addon\",\"description\":\"An addon description\",\"projectId\":\"example-project\",\"type\":\"postgresql\",\"version\":\"latest\",\"billing\":{\"deploymentPlan\":\"nf-compute-20\",\"storageClass\":\"nvme\",\"storage\":6144,\"replicas\":1,\"diskPerformance\":{\"provisionedIops\":3000,\"provisionedThroughput\":140}},\"source\":{\"projectId\":\"existing-project\",\"addonId\":\"existing-addon\",\"backupId\":\"existing-backup\",\"backupType\":\"snapshot\"},\"ipPolicies\":[{\"addresses\":[\"127.0.0.1\"],\"action\":\"DENY\"}],\"backupSchedules\":[{\"scheduling\":{\"interval\":\"weekly\",\"minute\":[30],\"hour\":[18],\"day\":[4]},\"backupType\":\"snapshot\",\"additionalDestinations\":[{\"destinationId\":\"example-backup-destination\",\"retentionTime\":7,\"type\":\"custom\"}],\"compressionType\":\"gz\",\"retentionTime\":7}]}")
   req, err := http.NewRequest("PUT", url, bytes.NewBuffer(jsonStr))
   req.Header.Set("Content-Type", "application/json")
   req.Header.Set("Authorization", "Bearer NORTHFLANK_API_TOKEN")
@@ -369,7 +379,11 @@ func main() {
       "deploymentPlan": "nf-compute-20",
       "storageClass": "nvme",
       "storage": 6144,
-      "replicas": 1
+      "replicas": 1,
+      "diskPerformance": {
+        "provisionedIops": 3000,
+        "provisionedThroughput": 140
+      }
     },
     "source": {
       "projectId": "existing-project",
@@ -503,7 +517,11 @@ Options:
     "deploymentPlan": "nf-compute-20",
     "storageClass": "nvme",
     "storage": 6144,
-    "replicas": 1
+    "replicas": 1,
+    "diskPerformance": {
+      "provisionedIops": 3000,
+      "provisionedThroughput": 140
+    }
   },
   "source": {
     "projectId": "existing-project",
@@ -562,7 +580,11 @@ Options:
     "deploymentPlan": "nf-compute-20",
     "storageClass": "nvme",
     "storage": 6144,
-    "replicas": 1
+    "replicas": 1,
+    "diskPerformance": {
+      "provisionedIops": 3000,
+      "provisionedThroughput": 140
+    }
   },
   "source": {
     "projectId": "existing-project",
@@ -683,7 +705,11 @@ await apiClient.put.addon({
       "deploymentPlan": "nf-compute-20",
       "storageClass": "nvme",
       "storage": 6144,
-      "replicas": 1
+      "replicas": 1,
+      "diskPerformance": {
+        "provisionedIops": 3000,
+        "provisionedThroughput": 140
+      }
     },
     "source": {
       "projectId": "existing-project",
@@ -744,7 +770,11 @@ await apiClient.put.addon({
       "deploymentPlan": "nf-compute-20",
       "storageClass": "nvme",
       "storage": 6144,
-      "replicas": 1
+      "replicas": 1,
+      "diskPerformance": {
+        "provisionedIops": 3000,
+        "provisionedThroughput": 140
+      }
     },
     "source": {
       "projectId": "existing-project",
@@ -885,6 +915,10 @@ response = client.put.addon(
             "storageClass": "nvme",
             "storage": 6144,
             "replicas": 1,
+            "diskPerformance": {
+                "provisionedIops": 3000,
+                "provisionedThroughput": 140,
+            },
         },
         "source": {
             "projectId": "existing-project",
@@ -931,7 +965,11 @@ print(response.data)
     "deploymentPlan": "nf-compute-20",
     "storageClass": "nvme",
     "storage": 6144,
-    "replicas": 1
+    "replicas": 1,
+    "diskPerformance": {
+      "provisionedIops": 3000,
+      "provisionedThroughput": 140
+    }
   },
   "source": {
     "projectId": "existing-project",

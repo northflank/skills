@@ -138,6 +138,20 @@ AWS policy
 }
 ```
 
+#### Connect an AWS provider link: Change the authentication method
+
+You can switch an existing AWS integration between a cross-account role and an IAM user access key. The new credentials must belong to the same AWS account and grant the permissions required by the integration's selected features.
+
+1. Open the integration's Edit tab.
+
+2. Under Credentials, select Cross-account role or Access key.
+
+3. Enter the complete credentials for the new method.
+
+4. Select Verify all permissions.
+
+5. Select Update.
+
 ### Connect an AWS provider link: Add your account with a cross-account role
 
 A cross-account role grants Northflank access to your AWS account through temporary credentials. Use this method when it is available for your selected features.

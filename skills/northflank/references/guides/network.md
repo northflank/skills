@@ -533,6 +533,8 @@ Configure ingress and egress rules for your policy.
 
   - **Allow traffic to IP/CIDR/FQDN**: Add external destinations (IP addresses, CIDR ranges, FQDNs, or hostnames) your workloads can reach
 
+For hostname destinations, `example.com` allows TCP port `443`. Use `example.com:8443` for a specific TCP port, or `example.com:*` for all TCP ports.
+
 **Note:** After configuring your rules and restrictions, the UI displays a summary of your network policy configuration.
 
 #### Configure network policies: Restrictions

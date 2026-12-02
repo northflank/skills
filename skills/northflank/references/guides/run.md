@@ -667,6 +667,8 @@ From the job overview you can run manual jobs, or pause and resume scheduled job
 >
 > [Click here](https://app.northflank.com/s/project/create/job) to create a job.
 
+For BYOC jobs, you can [configure a pod disruption budget](scale.md#scale-instances-configure-a-pod-disruption-budget) to limit planned evictions across active job runs.
+
 ### Run an image once or on a schedule: Configure CI/CD for a job
 
 Continuous integration (CI) is available to your jobs created with version control as their source. When CI is active on your job, every new commit to the tracked branch of the linked repository will automatically result in a new build. You can change the repository and branch from the build options page.
