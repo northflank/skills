@@ -44,7 +44,7 @@ nf agent setup --agent <agent> --yes
 nf agent status --check --agent <agent>
 ```
 
-Target only the requested agents. Codex setup opens the browser to sign in, so run it in an interactive terminal. Explain any replacement before applying setup. `--yes` accepts replacement of conflicting Northflank MCP entries after a private backup. Preserve modified skills and other MCP servers. Setup includes MCP at user scope by default. Use `--no-mcp --scope user` for skills or plugins only.
+Target only the requested agents. Codex setup signs in through the browser and refuses to run without a terminal, so ask the user to run `nf agent setup --agent codex` in their own terminal. Explain any replacement before applying setup. `--yes` accepts replacement of conflicting Northflank MCP entries after a private backup. Preserve modified skills and other MCP servers. Setup includes MCP at user scope by default. Use `--no-mcp --scope user` for skills or plugins only.
 
 If the user asks you to set up Northflank for this agent, follow the [agent setup prompt](references/guides/ai-agents.md#connect-your-agent-with-mcp-ask-your-agent-to-set-up-northflank) from the docs. It covers CLI installation, browser login, `nf agent setup`, and connection checks. Do not create or change cloud resources during setup. For setup options, troubleshooting, and `nf agent update` or `nf agent remove`, see [Connect your agent with MCP](references/guides/ai-agents.md#connect-your-agent-with-mcp).
 

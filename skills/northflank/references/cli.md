@@ -30,7 +30,7 @@ Browser login saves a CLI session without a separately created API token. Select
 
 Use an installed Claude Code, Codex, Cursor, or OpenCode client. Codex requires the `codex` command with plugin support.
 
-Claude Code, Codex, and OpenCode connect to `https://mcp.northflank.com/mcp` with OAuth: sign in from the agent and approve one team. Codex setup opens the browser, so run it in an interactive terminal. Cursor and workloads use the `nf agent mcp serve` bridge, which reads your saved CLI session for MCP requests. The bridge needs a team login; personal and organization-scoped logins cannot connect.
+Claude Code, Codex, and OpenCode connect to `https://mcp.northflank.com/mcp` with OAuth: sign in from the agent and approve one team. Codex setup signs in through the browser and needs a terminal, so the user must run it. Cursor and workloads use the `nf agent mcp serve` bridge, which reads your saved CLI session for MCP requests. The bridge needs a team login; personal and organization-scoped logins cannot connect.
 
 Replace `claude` with the requested agent:
 
