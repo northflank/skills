@@ -40,6 +40,33 @@ Required permission: Account > Cloud > Clusters > Read
           - `capabilities`: {object}
             - `expansion`: (boolean) Increasing volume size after provisioning.
             - `snapshot`: (boolean) Point in time snapshotting of volumes.
+          - `performance`: {object} Provisioned disk performance capabilities and bounds of this storage class.
+            - `dynamic`: (boolean) Provisioned performance can be changed on existing volumes without re-provisioning.
+            - `cooldownHours`: (number) Provider-enforced minimum interval between changes, per attribute per disk. (format: float)
+            - `iops`: {object}
+              - `configurable`: (boolean) Provisioned IOPS can be set by the user.
+              - `min`: (integer) Minimum provisioned IOPS.
+              - `minCapPerGib`: (number) Caps the flat minimum IOPS at this value multiplied by disk size in GiB. (format: float)
+              - `max`: (integer) Maximum provisioned IOPS.
+              - `maxPerGib`: (number) Effective max IOPS = MIN(max, maxPerGib × sizeGiB). (format: float)
+              - `minPerGib`: (number) Effective min IOPS = MAX(min, minPerGib × sizeGiB). (format: float)
+            - `throughput`: {object}
+              - `configurable`: (boolean) Provisioned throughput (MiB/s) can be set by the user.
+              - `min`: (integer) Minimum provisioned throughput, MiB/s.
+              - `max`: (integer) Maximum provisioned throughput, MiB/s.
+              - `maxPerIops`: (number) Effective max throughput = MIN(max, maxPerIops × provisionedIops). (format: float)
+              - `minPerIops`: (number) Effective min throughput = MAX(min, minPerIops × provisionedIops). (format: float)
+            - `defaults`: {object} Provider defaults applied when no performance is provisioned.
+              - `linearAboveGib`: (number) Defaults are linear in size above this; the flat base applies below. (format: float)
+              - `iops`: {object}
+                - `base`: (number) (required) (format: float)
+                - `perGib`: (number) (required) (format: float)
+              - `throughput`: {object}
+                - `base`: (number) (required) (format: float)
+                - `perGib`: (number) (required) (format: float)
+            - `freeAllowance`: {object} Flat billing baselines: only provisioned performance above these is billable. Does not grow with disk size.
+              - `iops`: (number) (format: float)
+              - `throughput`: (number) (format: float)
           - `accessModes`: {object}
             - `ReadWriteOnce`: (boolean) Access mode where a volume is exclusively attached to a single pod at a time.
             - `ReadWriteMany`: (boolean) Access mode where a volume can be attached to multiple single pods at a time for read and write operations.

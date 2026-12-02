@@ -931,6 +931,30 @@ Linked variables can be added or edited from the linked addons page of a secret 
 
 For addon access during builds, allow your secret group to be [inherited by build services](secure.md#manage-secret-groups-secret-group-type). The build infrastructure must be able to reach the addon endpoint. Public exposure supports internet access. [VPC exposure](databases-and-persistence.md#access-a-database-expose-a-database-to-the-vpc) requires connectivity from the build infrastructure to the VPC. Select connection details for the reachable endpoint.
 
+### Connect database secrets to workloads: Rotate addon secrets
+
+Rotate addon secrets to replace credentials that applications use to connect. The addon must be running. You need permission to read and update the addon to start a rotation.
+
+> [!warning]
+>
+> Some rotations interrupt connections. Plan for downtime before you select a rotation that restarts or pauses the addon.
+
+| Addon | Effect of rotation |
+| --- | --- |
+| MySQL and MySQL HA | The default rotation replaces the passwords for the normal and admin users without restarting the addon. Finalising disconnects these users. If you select Also rotate internal passwords, the addon restarts and disconnects all clients during both rotation and finalization. |
+| RabbitMQ | Rotation creates new usernames and passwords. If you select Also rotate the Erlang cookie, the addon pauses while it changes the secret shared by RabbitMQ nodes. A failed cookie rotation can leave the addon paused. Finalisation removes the old accounts and tries to close their sessions. |
+| Redis | Rotation restarts Redis and replaces its password in one step. Redis needs persistence. Managed ACLs and custom Sentinel configuration prevent rotation. Redis Sentinel needs at least three replicas. |
+| MinIO | Rotation restarts all nodes and replaces the secret key in one step. The access key stays the same. A backup from before rotation can restore the old secret key. Console sessions, temporary credentials, and presigned URLs that use the old key stop working. |
+| Single-mode managed bucket | Rotation creates new access credentials. Previous credentials stay valid until you finalise. |
+
+1. Open Connection details on the addon. For a managed bucket, open Users under Credentials.
+
+2. Select Rotate secrets, confirm the rotation, and wait for the new credentials to appear.
+
+3. Update external clients and redeploy services and jobs that use the addon, including workloads linked through a secret group. If a RabbitMQ client sets the AMQP `user_id` property, update it to the new username.
+
+4. For MySQL, RabbitMQ, and managed buckets, both sets of credentials work until finalisation. Make sure that all clients use the new credentials. Then select Finalise secret rotation to revoke the old credentials.
+
 ### Connect database secrets to workloads: Next steps
 
 - [Manage groups of secrets: Create and manage groups of secrets that can be inherited throughout an entire project or by specific services and jobs.](secure.md#manage-secret-groups)
@@ -1051,9 +1075,7 @@ If you have enabled error recovery in your addon type configuration, you can acc
 
 Source: https://northflank.com/docs/v1/application/databases-and-persistence/create-a-managed-external-addon.md
 
-Managed external addons are preconfigured OpenTofu resources that simplify setup of common cloud resources like S3 buckets or RDS instances. They expose a subset of configuration fields for easier management while providing the same infrastructure-as-code benefits.
-
-Unlike regular addons which run on Northflank infrastructure, external addons are hosted in your cloud account.
+Use a managed external addon to provision resources such as an Amazon S3 bucket or an Amazon RDS database in your cloud account. Northflank uses OpenTofu to create and manage the resource.
 
 ### Create a managed external addon: Available types
 
@@ -1067,67 +1089,73 @@ Managed external addon types currently include:
 
 #### Create a managed external addon: From the Addons page
 
-1. Navigate to your project
+1. Open Addons in your project.
 
-2. Click **Addons** → **External addons** tab
+2. If you see the External addons tab, open it.
 
-3. Click **Create new addon**
-
-4. Select **External addon** from the sidebar
+3. Select Create external addon.
 
 #### Create a managed external addon: Basic information
 
-1. **External addon type**: Select the resource type (e.g., Amazon S3 Bucket, Amazon RDS)
+1. Select the External addon type and enter an External addon name.
 
-2. **External addon name**: Provide a name for the resource
+2. Optionally enter a Description and add Tags.
 
-3. **Description**: (Optional) Describe the purpose of this resource
-
-4. **Tags**: (Optional) Add tags for organization
+3. If the form shows Select an environment, you can assign the addon to an environment in the project.
 
 #### Create a managed external addon: Integration
 
-1. **Integration**: Select your cloud provider integration (currently AWS only)
+1. Select an Integration for the cloud provider and choose the Region where Northflank will create the resource.
 
-2. **Region**: Choose the cloud region where the resource will be created
-
-3. **Workload identity** (optional): Select a workload identity to automatically inject cloud credentials into services and jobs using this addon
-
-This determines where the external addon will be provisioned in your cloud account.
-
-When you select a workload identity, it is automatically injected into services and jobs that use this addon via a secret group, allowing them to access cloud resources without separate configuration. The workload identity must use the same cloud provider as the addon.
+2. To provide cloud access to services and jobs, select a Workload identity from the same provider. Northflank injects it into workloads that use the addon through a secret group.
 
 #### Create a managed external addon: Configuration mode
 
-Choose between Managed and Advanced configuration:
+Choose Managed to configure the resource using the fields in the form. Choose Advanced to enter JSON configuration for the resource using the OpenTofu provider schema, such as the [AWS provider schema](https://search.opentofu.org/provider/opentofu/aws/latest).
 
-- **Managed**: Configure only recommended settings
+##### Create a managed external addon: Configure Amazon RDS
 
-- **Advanced**: Access all configuration options from the OpenTofu provider
+In Managed mode, select an Engine, an Instance class, and a network. For Aurora, set the Instance count and Master username. For other RDS engines, enter a Username and set Allocated storage (GB).
 
-**For Advanced mode:**
+After you select the integration, region, and engine, you can choose an Engine version. To list versions, you need permission to read the cloud integration. The AWS integration needs `rds:DescribeDBEngineVersions`. If the form lets you leave the version blank, AWS selects the default.
 
-Enter the JSON configuration for your resource. Configuration fields match the OpenTofu provider for your cloud platform (e.g., [AWS provider](https://search.opentofu.org/provider/opentofu/aws/latest)).
+> [!warning]
+>
+> Choose storage encryption and the key before creating the database. Changing either setting requires replacing the database.
+
+| Configuration | What you can set |
+| --- | --- |
+| Storage encryption | Encrypt storage with the default AWS-managed key or enter a KMS key ARN. The integration needs permission to use a custom key. |
+| Multi-AZ | For an RDS instance, add a standby in another availability zone for automatic failover. SQL Server Express does not support this option. |
+| Backups | For an RDS instance, set automated backup retention from 0 to 35 days and an optional UTC backup window. Set retention to `0` to disable automated backups. You can also join an existing AWS Backup plan. The integration needs permission to manage backup selections and pass the plan's IAM role. |
+| CloudWatch logging | Choose logs supported by the engine. Some options need an engine version and permissions to manage RDS parameter or option groups. Changing these groups can require a reboot. |
+| Deletion protection | Enable this option to prevent deletion of an RDS instance. See [Delete an RDS instance](databases-and-persistence.md#create-a-managed-external-addon-delete-an-rds-instance). |
 
 #### Create a managed external addon: Create the addon
 
-Click **Create external addon** to provision the resource in your cloud account using OpenTofu.
+Select Create external addon. Wait for provisioning to finish before using the addon outputs.
 
 ### Create a managed external addon: Using external addons
 
-Once created, external addons work like regular addons. You can:
+Open the external addon to view its Outputs, such as an S3 bucket name and region or an RDS endpoint. Your role needs permission to read the external addon specification.
 
-- Link outputs to secret groups
+Link the outputs to a secret group to use them in services and jobs. Permission to read the secret group alone does not grant permission to view the linked output values.
 
-- Reference them in services for connection details
+#### Create a managed external addon: Delete an RDS instance
 
-- Manage them through the Northflank interface
+> [!warning]
+>
+> In Managed mode, Northflank skips the final snapshot by default. Before you delete the instance, make a backup if you need to keep the data. You can also configure RDS to retain existing automated backups after deletion.
 
-For example, an S3 bucket external addon can expose bucket name and region to a secret group, which your service can then consume.
+1. If the active addon has deletion protection enabled, select Disable deletion protection in its actions menu. Wait for the update to finish successfully.
+
+2. Open the actions menu and select Delete external addon.
+
+An addon error can block changes to deletion protection. Correct the configuration through the API or a template. After the change succeeds, disable deletion protection before deleting the addon.
 
 ### Create a managed external addon: Create from templates
 
-External addons can be created using the External Addon template node. This allows you to define external resources alongside other infrastructure.
+Use an External Addon node to define a cloud resource alongside the other resources in your template. If you set `stageId`, use a release stage from the same project.
 
 #### Create a managed external addon: Example: S3 bucket with secret group
 
@@ -3879,6 +3907,22 @@ Database replicas can improve availability by keeping copies of data. Replicatio
 Configure the replica count on the addon's resources page. You can reduce the count for PostgreSQL, MongoDB, MySQL, Redis, and Memcached addons. You cannot reduce it for MinIO, RabbitMQ, MySQL HA, or Redis with Sentinel. For these addons, an increase is permanent.
 
 [Memcached instances](databases-and-persistence.md#deploy-memcached-on-northflank-scale-memcached) have independent caches. You can increase or decrease their count.
+
+#### Scale a database: Protect database replicas during maintenance
+
+A [pod disruption budget](scale.md#scale-instances-configure-a-pod-disruption-budget) limits planned evictions. This option requires a BYOC cluster running Kubernetes 1.31 or later.
+
+On supported MongoDB and PostgreSQL addons, the budget takes effect when the database runs at least three replicas. It allows one database pod to be unavailable. The budget excludes poolers and routers.
+
+Applying this change can restart the addon.
+
+1. Open Resources on the addon.
+
+2. Under Pod disruption budget, enable Protect database pods from voluntary disruptions.
+
+3. Select Update & restart.
+
+MySQL HA includes mandatory disruption protection.
 
 ### Scale a database: Next steps
 

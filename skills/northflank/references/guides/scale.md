@@ -161,6 +161,24 @@ Each instance will have the same resources as is configured for the service and 
 
 Scaling a service to 0 instances will make it unavailable. If you leave [CI](release.md#manage-cicd) enabled the service will still build the latest commit to the linked repository, if you leave [CD](release.md#manage-cicd) enabled it will also deploy that latest build when scaled up again.
 
+#### Scale instances: Configure a pod disruption budget
+
+A pod disruption budget sets how many healthy pods must stay available during voluntary Kubernetes evictions. You can configure a budget for a service or job on a BYOC cluster running Kubernetes 1.31 or later.
+
+A service budget counts stable and canary pods together. A job budget counts pods from all active runs of the job.
+
+A minimum of zero gives no eviction protection. If the healthy pod count is at or below a positive minimum, Kubernetes blocks evictions of healthy pods. This can stall node drains, upgrades, and autoscaling that removes nodes. A minimum of one can block eviction of a job's only active pod.
+
+1. Open Resources on the service or job.
+
+2. Expand Availability and scheduling under Advanced resource options.
+
+3. Under Pod disruption budget, enable Protect runtime pods from voluntary disruptions.
+
+4. Enter a whole number from 0 to 256 in Minimum available pods.
+
+5. Select Update.
+
 ### Scale instances: Set the grace period for containers
 
 You can set the grace period (in seconds) allowed for a container to complete its shutdown phase in combined services, deployment services, and jobs. The grace period defines the maximum amount of time between a container receiving a SIGKILL after being sent a SIGTERM. By default, the grace period is 30 seconds.

@@ -9,7 +9,7 @@ Required permission: Account > Networking > NetworkPolicies > Create
 **Request body:**
 
 {object}
-- `name`: (string) (required) The name of the network policy. (pattern: ^[a-zA-Z]((-|\s)?[a-zA-Z0-9]+((-|\s)[a-zA-Z0-9]+)*)?$) (min length: 3) (max length: 39)
+- `name`: (string) (required) The name of the network policy. (pattern: ^[a-zA-Z]((-|\s)?[a-zA-Z0-9]+((-|\s)[a-zA-Z0-9]+)*)?$) (min length: 3) (max length: 32)
 - `description`: (string) The description of the network policy. (pattern: ^[a-zA-Z0-9.,?\s\\/'"()[\];`%^&*\-_:!]+$) (max length: 200)
 - `spec`: {object} (required)
   - `restrictions`: {object}
@@ -35,7 +35,7 @@ Required permission: Account > Networking > NetworkPolicies > Create
     - `mode`: (string) (required) Whether the listed source ranges are allowed or denied. (enum: allowList, denyList)
     - `cidrs`: [array of] (required) Source IP addresses and CIDR ranges. (string)
   - `egressSecretInjection`: [array of] {object}
-     - `name`: (string) (required) (pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$) (max length: 63)
+     - `name`: (string) (required) (pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$) (max length: 16)
      - `header`: (string) (required) (pattern: ^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$) (max length: 256)
      - `hosts`: [array of] (required) (string) (max length: 253)
      - `value`: (string) (required) The secret value to inject.

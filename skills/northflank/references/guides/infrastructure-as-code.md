@@ -3033,7 +3033,7 @@ A message node sends a notification when it runs. You can use it to report progr
 | Kind | Description |
 | --- | --- |
 | Slack | Sends a message to Slack via a webhook or a [Slack integration](observe.md#configure-notification-integrations-slack-notifications) |
-| Webhook | Sends a message to an arbitrary webhook URL |
+| Webhook | Sends a message to a public HTTP or HTTPS endpoint |
 | VCS | Comments on a pull request in a linked version control repository |
 
 The message content supports template arguments, functions, and references, so you can include values such as a generated preview domain in the notification.

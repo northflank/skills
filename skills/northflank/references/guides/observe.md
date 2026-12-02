@@ -118,6 +118,10 @@ You can filter audit logs by the following criteria:
 
 The project filter is only available on organisation and team audit logs, while resource type, and resource ID filters are only available on organisation, team, and project audit logs.
 
+You can also query team and organization events with the [team](../api/team/audit-logs/list-audit-logs.md) or [organization](../api/org/audit-logs/list-audit-logs.md) Audit logs API (`GET /v1/audit-logs`). Audit logging and API access must be enabled for your account. Your token needs permission to read audit logs. Filter by time, event, project, or resource, and use cursor pagination to browse results.
+
+By default, responses omit resource specifications. Setting `includeSpec=true` requires permission to read audit log specifications and can return secret values from recorded resource changes. Use [audit log sinks](observe.md#audit-logs-forward-audit-logs) for ongoing exports.
+
 ### Audit logs: Forward audit logs
 
 Audit log sinks forward team or organization audit events to an AWS S3 bucket or S3-compatible storage. They are separate from [log sinks](observe.md#configure-log-sinks), which forward container and network logs.
@@ -446,6 +450,8 @@ Log sinks can be created on your user or team account in your account settings.
 >
 > [Click here](https://app.northflank.com/s/account/integrations/log-sinks) to view your account's log sinks page.
 
+If you use a custom endpoint, it must be publicly reachable from Northflank.
+
 To add a new log sink, select the type of log sink you want and follow the specific instructions below for each type.
 
 You can pause and resume your log sinks as required after they have been created, update the authentication details, and change the projects they target.
@@ -454,7 +460,7 @@ You can pause and resume your log sinks as required after they have been created
 
 By default, Northflank will forward logs from all running containers in all projects within your team. You can enable make log sink target selected projects under advanced options and select specific projects to forward logs from. Only containers running in the selected projects will have their logs forwarded.
 
-If you are creating a log sink on a team account and your role is restricted to specific projects, you will only be able to create log sinks targeting the projects you have access to.
+If your team role is restricted to specific projects, you can create log sinks only for projects you can access. To view or edit an existing log sink's settings, you need access to all its target projects and permission to view log sink credentials.
 
 #### Configure log sinks: Forward network logs
 
@@ -703,33 +709,31 @@ Logs sent to S3 buckets are automatically segmented into directories to help ide
 
 ### Configure log sinks: Create a HTTP log sink
 
-You can configure a custom HTTP endpoint to receive your logs from Northflank.
+You can configure a public HTTP or HTTPS endpoint to receive your logs from Northflank. Use HTTPS to protect your credentials and logs in transit.
 
 1. [Click here](https://app.northflank.com/s/account/integrations/log-sinks/new/http), or select HTTP
 
-2. Enter the URL of your log sink
+2. Enter the URL of your log sink in URI.
 
-3. Select your authentication strategy: `basic authentication` or `bearer token`
+3. In Strategy, select No authentication, Basic, or Bearer token.
 
-- Enter your username and password to authenticate using basic authentication
+  - For Basic, enter the password and, if your endpoint requires one, the username.
 
-- Enter your token to authenticate using bearer token
+  - For Bearer token, enter the token.
 
-1. Choose the encoding method for the logs: `text` or `JSON`
+4. Choose the encoding method for the logs: `text` or `JSON`
 
-2. Change batch options, if required
+5. Change batch options, if required
 
-3. Select your project restrictions, if any, and add log sink
+6. Select your project restrictions, if any, and add log sink
 
-4. Your HTTPS endpoint should receive a [validation log entry](observe.md#configure-log-sinks-create-a-log-sink) to confirm your credentials are valid, and logs will now be sent to the sink
+7. Look for a [validation log entry](observe.md#configure-log-sinks-validation-log) at your endpoint to make sure that the credentials work.
 
 #### Configure log sinks: Authentication strategy
 
-You can secure your endpoint by only accepting requests with either basic authentication or a bearer token. For security your endpoint should require HTTPS, otherwise credentials and logs will be transmitted unencrypted.
+- Basic authentication requires a password. The username is optional. Northflank encodes `username:password` in base64 for the `Authorization: Basic` header.
 
-- Basic authentication: basic auth requires a password, and optionally a username. This will be encoded using base64 before being sent in the header as `Authorization: "Basic <encoded credentials>"`
-
-- Bearer token: your bearer token will be encoded using base64 and sent in the header of the request as `Authorization: "Bearer <encoded token>"`
+- Bearer authentication requires a token. Northflank sends it as `Authorization: Bearer <token>`.
 
 #### Configure log sinks: Log encoding
 
@@ -766,9 +770,9 @@ You can also configure notifications to be sent to a webhook URL to create your 
 
 #### Configure notification integrations: Organisation notifications
 
-Open Observability → Notifications in the organisation. Your organisation role must allow you to view and create notification integrations.
+In your organisation, open Observability → Notifications. Your organisation role must allow you to view and create notification integrations.
 
-You can select billing events for the organisation and provisioning errors for its clusters and node pools. These integrations do not receive events from team-owned resources. Project and resource-tag filters do not apply to organisation integrations.
+You can select organisation billing events and infrastructure alerts for clusters that the organisation owns directly. These include alerts for team workloads that run on those clusters. [Cluster filters](observe.md#configure-notification-integrations-filter-by-cluster) apply to organisation integrations.
 
 Use the integration setup instructions below to connect your notification destination.
 
@@ -784,6 +788,8 @@ You can configure how often infrastructure alerts are generated on the alerts pa
 
 - [Discord](observe.md#configure-notification-integrations-discord-notifications): send formatted notifications to a Discord channel
 
+- [Google Chat](observe.md#configure-notification-integrations-google-chat-notifications): send formatted notifications to a Google Chat space
+
 - [Teams Workflows](observe.md#configure-notification-integrations-teams-notifications): send formatted notifications to a Microsoft Teams channel
 
 - [Webhook](observe.md#configure-notification-integrations-webhook-notifications): send notifications to a HTTP endpoint for processing
@@ -794,17 +800,31 @@ You can configure how often infrastructure alerts are generated on the alerts pa
 
 When creating or editing an integration, select the event types that you want to receive. Examples include build starts and backup failures.
 
-Account and team integrations also support project and resource-tag filters.
+Team integrations support project and resource-tag filters. Team and organisation integrations also support cluster filters.
 
 #### Configure notification integrations: Filter by project
 
 Enable Restrict to specific projects and select one or more projects. Events without an associated project, such as billing events, are not excluded by this filter.
 
+In API requests, set `restrictions.projects.enabled` and list project IDs in `restrictions.projects.items`. Replace the former top-level `restricted` and `projects` fields with this structure. API responses also use `restrictions.projects`.
+
 #### Configure notification integrations: Filter by resource tags
 
-Enable Restrict by tags of the event's resources and select at least one tag. By default, a resource must match any selected tag. Enable Force matching all tags to require all selected tags on a matching resource.
+Enable Restrict by tags of the event's resources and select at least one tag. By default, a resource must match any selected tag. Enable Match all tags to require all selected tags on a matching resource.
 
 Tag filters apply to services, jobs, addons, and volumes associated with an event. Events without one of these resources are not excluded by this filter. Events must also pass your event-type and project selections.
+
+For team integrations, enable Exclude events from resources with any selected tag to skip events from resources that match any selected tag.
+
+#### Configure notification integrations: Filter by cluster
+
+You need permission to read the clusters that you select.
+
+Enable Restrict to selected clusters and select the clusters you want alerts from. Team integrations can select team clusters and shared organisation clusters available to the team. Organisation integrations can select clusters that the organisation owns directly.
+
+An empty cluster selection matches no events. Events without a known cluster, such as billing events, are also excluded.
+
+For Slack integrations, configure cluster filters and tag exclusions after linking. To delay delivery until your filters are ready, select Link without subscriptions, then configure filters before linking. After linking, edit the integration and save your events and filters together.
 
 ### Configure notification integrations: Slack notifications
 
@@ -833,6 +853,22 @@ You can create or update a [Discord](https://discord.com/) integration from the 
 Your channel will now receive the configured alerts whenever an event triggers them.
 
 You can edit the events that will send a notification to your Discord channel, or restrict/unrestrict alerts to certain projects. If the webhook is deleted in Discord, or you want to change the channel it posts to, create a new webhook and update the webhook URL in the Northflank integration.
+
+### Configure notification integrations: Google Chat notifications
+
+You can send Northflank notifications to a Google Chat space. Your Google Workspace administrator must allow incoming webhooks.
+
+1. In Google Chat, open the space menu and select Apps & integrations.
+
+2. Add an incoming webhook and copy its URL. Keep the URL private because it allows anyone with the URL to post to the space.
+
+3. In Northflank, create a notification integration and select Google Chat.
+
+4. Enter a name and paste the full URL into Webhook URL.
+
+5. Select the events to receive and select Create notification integration.
+
+To reconnect a space, replace the webhook URL in the integration and save the change.
 
 ### Configure notification integrations: Teams notifications
 
@@ -868,7 +904,7 @@ You cannot create new Teams (Legacy) integrations or change an existing integrat
 
 ### Configure notification integrations: Webhook notifications
 
-You can create a webhook notification integration to send events to a HTTP endpoint for processing. This can be a powerful tool for automating workflows involving Northflank, especially when combined with the [Northflank API](../api/introduction.md).
+You can create a webhook notification integration to send events to a public HTTP or HTTPS endpoint for processing. This can be a powerful tool for automating workflows involving Northflank, especially when combined with the [Northflank API](../api/introduction.md).
 
 You can create or update a webhook integration from the notifications page in your account/team settings.
 
@@ -1204,7 +1240,9 @@ Source: https://northflank.com/docs/v1/application/observe/set-infrastructure-al
 
 You can use infrastructure alerts to let you and your team know when there is an issue with your applications or addons.
 
-Alert settings are configured on an account-wide basis, and can then be used in [notification integrations](observe.md#configure-notification-integrations) to send alerts to webhooks or other platforms.
+Each team or organisation configures its own alert settings. Use [notification integrations](observe.md#configure-notification-integrations) to send these alerts to webhooks or other platforms.
+
+In your organisation, open Observability → Alerts to configure alerts for clusters it owns directly.
 
 > [!note]
 >
@@ -1242,6 +1280,10 @@ You can set a limit on how often you will receive a notification for each type o
 The time window for each alert means only one notification per resource will be sent in that timeframe, even if it occurs multiple times. You should configure these thresholds based on your own workloads and requirements, so that you can be aware of issues without being overwhelmed by notifications.
 
 For example, if your container crashed alert threshold was set to 30 minutes, and you had 3 containers that crashed every 5 minutes, you would get 3 alerts every 30 minutes. However, if you set the threshold to 10 minutes, you would receive 9 alerts in the same time period.
+
+For Pod Scheduling Error and Volume Attach Error, set Initial wait before alerting in minutes. Use `0` to allow an immediate alert. A positive wait gives the workload time to start before Northflank sends the first alert. The repeat interval limits how often Northflank sends the same alert.
+
+Team and organisation settings apply separately to their own integrations. Select Save changes. The settings can take up to 10 minutes to apply.
 
 ### Set infrastructure alerts: Receive infrastructure alerts
 
